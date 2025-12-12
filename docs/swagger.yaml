@@ -1,0 +1,566 @@
+basePath: /
+definitions:
+  domain.Category:
+    properties:
+      created_at:
+        type: string
+      hadiths:
+        items:
+          $ref: '#/definitions/domain.Hadith'
+        type: array
+      id:
+        type: string
+      name:
+        description: Nama Kategori
+        type: string
+      updated_at:
+        type: string
+    type: object
+  domain.Hadith:
+    properties:
+      arabic:
+        description: Teks Arab
+        type: string
+      category:
+        $ref: '#/definitions/domain.Category'
+      category_id:
+        type: integer
+      created_at:
+        type: string
+      dominant_color:
+        type: string
+      explanation:
+        description: Penjelasan
+        type: string
+      id:
+        type: string
+      image_url:
+        description: Gambar/Cover Hadits
+        type: string
+      latin:
+        description: Transliterasi Latin
+        type: string
+      status:
+        type: string
+      title:
+        description: Judul Hadits
+        type: string
+      translation:
+        description: Terjemahan
+        type: string
+      updated_at:
+        type: string
+      user_id:
+        type: string
+    type: object
+  domain.Recommendation:
+    properties:
+      created_at:
+        type: string
+      hadith:
+        $ref: '#/definitions/domain.Hadith'
+      hadith_id:
+        type: integer
+      id:
+        type: integer
+      score:
+        type: number
+      user_id:
+        type: string
+    type: object
+  handler.CreateCategoryRequest:
+    properties:
+      name:
+        type: string
+    required:
+    - name
+    type: object
+  handler.SavePreferencesRequest:
+    properties:
+      hadith_categories:
+        items:
+          type: string
+        type: array
+    type: object
+  handler.UpdateCategoryRequest:
+    properties:
+      name:
+        type: string
+    type: object
+  utils.APIResponse:
+    properties:
+      data: {}
+      error:
+        type: string
+      message:
+        type: string
+      meta: {}
+    type: object
+host: localhost:8080
+info:
+  contact:
+    email: support@khalifhadeed.com
+    name: API Support
+  description: API Service for Khalif Hadeed Application (Hadith Collection)
+  license:
+    name: Apache 2.0
+    url: http://www.apache.org/licenses/LICENSE-2.0.html
+  termsOfService: http://swagger.io/terms/
+  title: Khalif Hadeed API
+  version: "1.0"
+paths:
+  /admin/categories:
+    post:
+      consumes:
+      - application/json
+      description: Create a new category (Name only)
+      parameters:
+      - description: Category Payload
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/handler.CreateCategoryRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/domain.Category'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/utils.APIResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/utils.APIResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/utils.APIResponse'
+      security:
+      - BearerAuth: []
+      summary: Create a new category
+      tags:
+      - categories
+  /admin/categories/{id}:
+    delete:
+      description: Delete a category by UUID
+      parameters:
+      - description: Category UUID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/utils.APIResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/utils.APIResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/utils.APIResponse'
+      security:
+      - BearerAuth: []
+      summary: Delete a category
+      tags:
+      - categories
+    put:
+      consumes:
+      - application/json
+      description: Update category name
+      parameters:
+      - description: Category UUID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Category Payload
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/handler.UpdateCategoryRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/domain.Category'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/utils.APIResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/utils.APIResponse'
+      security:
+      - BearerAuth: []
+      summary: Update a category
+      tags:
+      - categories
+  /admin/hadiths:
+    post:
+      consumes:
+      - multipart/form-data
+      description: Create a new hadith with image
+      parameters:
+      - description: Title (e.g., HR. Bukhari)
+        in: formData
+        name: title
+        required: true
+        type: string
+      - description: Arabic Text
+        in: formData
+        name: arabic
+        required: true
+        type: string
+      - description: Latin Text
+        in: formData
+        name: latin
+        required: true
+        type: string
+      - description: Translation
+        in: formData
+        name: translation
+        required: true
+        type: string
+      - description: Explanation/Kandungan
+        in: formData
+        name: explanation
+        required: true
+        type: string
+      - description: Category UUID
+        in: formData
+        name: category_id
+        required: true
+        type: string
+      - description: Hadith Image/Cover
+        in: formData
+        name: file
+        required: true
+        type: file
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/domain.Hadith'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/utils.APIResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/utils.APIResponse'
+      security:
+      - BearerAuth: []
+      summary: Create a new hadith
+      tags:
+      - hadiths
+  /admin/hadiths/{uuid}:
+    delete:
+      description: Delete a hadith by UUID
+      parameters:
+      - description: Hadith UUID
+        in: path
+        name: uuid
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/utils.APIResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/utils.APIResponse'
+      security:
+      - BearerAuth: []
+      summary: Delete a hadith
+      tags:
+      - hadiths
+    put:
+      consumes:
+      - multipart/form-data
+      description: Update hadith details
+      parameters:
+      - description: Hadith UUID
+        in: path
+        name: uuid
+        required: true
+        type: string
+      - description: Title
+        in: formData
+        name: title
+        type: string
+      - description: Arabic Text
+        in: formData
+        name: arabic
+        type: string
+      - description: Latin Text
+        in: formData
+        name: latin
+        type: string
+      - description: Translation
+        in: formData
+        name: translation
+        type: string
+      - description: Explanation
+        in: formData
+        name: explanation
+        type: string
+      - description: Category UUID
+        in: formData
+        name: category_id
+        type: string
+      - description: Status
+        in: formData
+        name: status
+        type: string
+      - description: Hadith Image/Cover
+        in: formData
+        name: file
+        type: file
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/domain.Hadith'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/utils.APIResponse'
+      security:
+      - BearerAuth: []
+      summary: Update a hadith
+      tags:
+      - hadiths
+  /categories:
+    get:
+      description: Retrieve all categories
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/domain.Category'
+            type: array
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/utils.APIResponse'
+      summary: Get all categories
+      tags:
+      - categories
+  /categories/{id}:
+    get:
+      description: Retrieve a single category
+      parameters:
+      - description: Category ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/domain.Category'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/utils.APIResponse'
+      summary: Get category by ID
+      tags:
+      - categories
+  /hadiths:
+    get:
+      description: Get hadiths with pagination
+      parameters:
+      - description: Page
+        in: query
+        name: page
+        type: integer
+      - description: Limit
+        in: query
+        name: limit
+        type: integer
+      - description: Sort (e.g., created_at desc)
+        in: query
+        name: sort
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/domain.Hadith'
+            type: array
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/utils.APIResponse'
+      summary: Get all hadiths
+      tags:
+      - hadiths
+  /hadiths/{uuid}:
+    get:
+      description: Retrieve a single hadith
+      parameters:
+      - description: Hadith UUID
+        in: path
+        name: uuid
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/domain.Hadith'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/utils.APIResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/utils.APIResponse'
+      summary: Get hadith by UUID
+      tags:
+      - hadiths
+  /hadiths/recommendations:
+    get:
+      description: Get recommended hadiths based on user preference
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/domain.Recommendation'
+            type: array
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/utils.APIResponse'
+      security:
+      - BearerAuth: []
+      summary: Get hadith recommendations
+      tags:
+      - hadiths
+  /preferences:
+    post:
+      consumes:
+      - application/json
+      description: Save preferred hadith categories for the user
+      parameters:
+      - description: Category UUIDs
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/handler.SavePreferencesRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/utils.APIResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/utils.APIResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/utils.APIResponse'
+      security:
+      - BearerAuth: []
+      summary: Save user preferences
+      tags:
+      - preferences
+  /search/categories:
+    get:
+      description: Search categories by name
+      parameters:
+      - description: Search Query
+        in: query
+        name: q
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/domain.Category'
+            type: array
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/utils.APIResponse'
+      summary: Search categories
+      tags:
+      - categories
+  /search/hadiths:
+    get:
+      description: Search hadiths by title, translation, or content
+      parameters:
+      - description: Search Query
+        in: query
+        name: q
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/domain.Hadith'
+            type: array
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/utils.APIResponse'
+      summary: Search hadiths
+      tags:
+      - hadiths
+securityDefinitions:
+  BearerAuth:
+    in: header
+    name: Authorization
+    type: apiKey
+swagger: "2.0"

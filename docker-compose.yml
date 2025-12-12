@@ -1,0 +1,21 @@
+version: '3.8'
+
+services:
+  app:
+    build: .
+    container_name: khalif-hadeed  # NAMA FINAL (TIDAK ADA _api)
+    restart: no
+    ports:
+      - "8084:8084" # PORT FINAL (BEDA DARI STORIES 8082 & COMMENT 8083)
+    env_file:
+      - .env
+    environment:
+      - DATABASE_URL=host=khalif_db user=postgres password=postgres dbname=khalif_hadeed_db port=5432 sslmode=disable
+      - REDIS_ADDR=khalif_redis:6379
+    networks:
+      - khalif_net
+
+networks:
+  khalif_net:
+    external: true
+    name: khalif_network
